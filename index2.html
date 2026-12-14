@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commander en ligne</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#f7f9f7;--carte:#fff;--texte:#17211c;--doux:#56645c;--trait:#dde5df;--action:#0b6b45}
+*{box-sizing:border-box;margin:0}
+body{background:var(--fond);color:var(--texte);font:16px/1.5 Figtree,system-ui,sans-serif;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.page{max-width:1040px;margin:auto;padding:0 16px}
+header{padding:32px 0 24px}
+h1{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:1.5rem;font-weight:800;line-height:1.2}
+header p{margin-top:10px;max-width:34em;color:var(--doux)}
+.badge{display:inline-block;margin-top:14px;padding:4px 14px;border-radius:99px;font-weight:600;border:2px solid var(--action);color:var(--action)}
+.badge.ferme{border-color:#a3342a;color:#a3342a}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #b9c6bd;border-radius:10px;background:#fff}
+.filtres{position:sticky;top:0;z-index:2;background:var(--fond);padding:12px 0}
+.onglets{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px}
+.onglets button{white-space:nowrap;padding:8px 16px;border-radius:99px;border:1px solid var(--trait);background:#fff}
+.onglets button[aria-pressed=true]{background:var(--texte);border-color:var(--texte);color:#fff}
+.grille{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));margin-top:12px}
+.produit{display:flex;gap:14px;padding:14px;background:var(--carte);border:1px solid var(--trait);border-radius:14px}
+.carre{flex:none;width:64px;height:64px;border-radius:10px;display:grid;place-items:center;font-size:1.8rem;font-weight:800}
+.infos{flex:1;min-width:0}
+.infos h3{font-size:1.05rem;line-height:1.3}
+.infos p{font-size:.9rem;color:var(--doux)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.qte{display:flex;align-items:center;gap:6px}
+.qte button{width:40px;height:40px;border-radius:50%;border:1px solid var(--action);background:#fff;color:var(--action);font-size:1.3rem;line-height:1}
+.qte button:disabled{opacity:.3;cursor:default}
+.qte output{min-width:24px;text-align:center;font-weight:600}
+.vide{padding:32px 0;color:var(--doux)}
+.etapes{padding-left:22px;margin-top:16px;display:grid;gap:14px}
+section.aide{padding:56px 0 40px}
+footer{border-top:1px solid var(--trait);padding:28px 0;color:var(--doux)}
+footer a{color:var(--action);font-weight:600}
+.barre{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:16px 20px;border:0;border-radius:14px;background:var(--action);color:#fff;font-weight:600;box-shadow:0 6px 20px #0003}
+dialog{border:0;padding:0;background:#fff;color:var(--texte);width:100%;max-width:100%;max-height:90dvh;margin:auto 0 0;border-radius:18px 18px 0 0}
+dialog::backdrop{background:#0007}
+.volet{padding:20px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.entete{display:flex;justify-content:space-between;align-items:center}
+.lien{background:none;border:0;color:var(--action);font-weight:600;padding:8px 0}
+.article{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--trait);padding-bottom:10px}
+label{display:grid;gap:4px;font-weight:600}
+label input,label select,label textarea{font-weight:400}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes label{display:flex;gap:8px;align-items:center;border:1px solid var(--trait);border-radius:10px;padding:12px}
+.modes input{width:auto;accent-color:var(--action)}
+.totaux div{display:flex;justify-content:space-between}
+.totaux .total{font-size:1.3rem;font-weight:800;margin-top:6px}
+.alerte{background:#fff4d6;border-radius:10px;padding:12px}
+.envoyer{padding:16px;border:0;border-radius:12px;background:var(--action);color:#fff;font-weight:600}
+.envoyer:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+@media(min-width:760px){
+ .barre{left:auto;right:24px;bottom:24px;width:320px}
+ dialog{width:440px;height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:0}
+}
+
+:root{--fond:#fffaf5;--texte:#1f241d;--doux:#666b60;--trait:#f0e4d8;--action:#c2500a;--pale:#ffeddc}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+.page{max-width:1200px}
+svg{display:block;width:100%;height:100%}
+.info{background:var(--action);color:#fff;font-size:.85rem;text-align:center;padding:7px 12px}
+.tete{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--trait)}
+.tete .page{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;margin-right:auto}
+.logo i{width:36px;height:36px;border-radius:50% 4px;background:var(--action)}
+#recherche{order:3;border-radius:99px;background:var(--fond)}
+#haut{border:0;border-radius:99px;background:var(--pale);color:var(--action);font-weight:800;padding:10px 16px}
+.pagne{height:12px;background:repeating-conic-gradient(from 45deg,var(--action) 0 25%,#f4b23c 0 50%) 0 0/24px 24px}
+.hero{display:grid;gap:8px;align-items:center;margin-top:16px;padding:24px 20px;border-radius:24px;background:var(--pale)}
+h1{font-size:clamp(2.1rem,6vw,3.8rem)}
+.hero p{margin:12px 0;color:var(--doux);max-width:32em}
+.cta{display:inline-block;padding:13px 24px;border:0;border-radius:99px;background:var(--action);color:#fff;font-weight:600;text-decoration:none}
+.badge{background:#fff}
+#scene{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;max-width:440px;width:100%;margin:auto}
+#scene img{grid-column:1/-1;border-radius:18px;width:100%;aspect-ratio:4/3;object-fit:cover}
+#scene svg:nth-child(even){transform:translateY(-12px)}
+.onglets{gap:14px;padding:22px 2px 6px}
+.onglets button{flex:1 0 76px;border:0;background:none;padding:0;font-size:.82rem;font-weight:600}
+.onglets span{display:block;width:64px;height:64px;margin:0 auto 6px;padding:8px;border-radius:50%;background:var(--pale);border:2px solid transparent}
+.onglets button[aria-pressed=true]{background:none;color:var(--action)}
+.onglets [aria-pressed=true] span{border-color:var(--action)}
+h2{margin-top:36px}
+.entete h2{margin:0}
+.grille{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;scroll-margin-top:140px}
+.produit{flex-direction:column;gap:10px;padding:10px;border-radius:18px}
+.carre{width:100%;height:auto;aspect-ratio:4/3;padding:6px;background:var(--fond);overflow:hidden}
+.carre img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.infos{display:flex;flex-direction:column}
+.infos p{font-size:.82rem}
+.ligne{flex-direction:column;align-items:stretch;margin-top:auto;padding-top:8px}
+.ligne>strong{font-size:1.1rem;color:var(--action)}
+.ligne .qte{justify-content:space-between}
+.ajout{width:100%;height:40px;border:0;border-radius:99px;background:var(--action);color:#fff;font-weight:600}
+.promos{display:grid;gap:12px;margin-top:36px}
+.promos button{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:22px;padding:20px;background:#1f3d2b;color:#fff}
+.promos button+button{background:var(--action)}
+.promos b{display:block;font-size:1.5rem;line-height:1.15}
+.promos span:last-child{flex:none;width:110px;margin-left:auto}
+.etapes{list-style-position:inside;padding:0}
+.etapes li{background:#fff;border:1px solid var(--trait);border-radius:16px;padding:16px}
+footer{background:#1f241d;color:#e9e6df;margin-top:40px;border:0}
+footer a{color:#ffb570}
+.cherche .accueil{display:none}
+@media(min-width:760px){
+ #recherche{order:0;flex:1;width:auto}
+ .hero{grid-template-columns:1.1fr 1fr;padding:48px}
+ .grille{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ .promos,.etapes{grid-template-columns:1fr 1fr}
+ .etapes{grid-template-columns:repeat(3,1fr)}
+ .barre{display:none}
+}
+</style>
+</head>
+<body>
+<div class="info">Livraison à domicile dans Bukavu, ou retrait au magasin</div>
+<header class="tete" style="padding:0"><div class="page">
+ <div class="logo"><i></i><span id="nom"></span></div>
+ <input type="search" id="recherche" placeholder="Chercher sambaza, riz, huile…" aria-label="Chercher un produit">
+ <button type="button" id="haut">Panier (0)</button>
+</div></header>
+<div class="pagne" aria-hidden="true"></div>
+<main class="page">
+ <div class="hero accueil">
+  <div><span class="badge" id="badge"></span>
+   <h1>Le marché de Bukavu, livré chez vous</h1>
+   <p id="phrase"></p><p id="quartier"></p>
+   <a class="cta" href="#catalogue">Commander maintenant</a></div>
+  <div id="scene"></div>
+ </div>
+ <nav class="onglets accueil" id="onglets" aria-label="Catégories"></nav>
+ <div class="accueil"><h2>Nos incontournables</h2><div class="grille" id="vedettes"></div></div>
+ <div class="promos accueil">
+  <button type="button" data-voir="Poissons"><span><b>Poissons du lac Kivu</b>Sambaza et tilapia. Voir les poissons</span><span id="promo1"></span></button>
+  <button type="button" data-voir="Légumes"><span><b>Légumes et fruits</b>Sombe, lenga-lenga, plantain. Voir le rayon</span><span id="promo2"></span></button>
+ </div>
+ <h2>Tous nos produits</h2>
+ <div class="grille" id="catalogue"></div>
+ <p class="vide" id="rien" hidden>Aucun produit trouvé. Essayez un autre mot.</p>
+ <h2>Comment ça marche</h2>
+ <ol class="etapes">
+  <li><strong>Choisissez</strong><br>Ajoutez vos produits au panier.</li>
+  <li><strong>Précisez</strong><br>Livraison ou retrait, nom et téléphone.</li>
+  <li><strong>Envoyez</strong><br>La commande part sur WhatsApp, le magasin la confirme.</li>
+ </ol>
+</main>
+<footer><div class="page" id="pied"></div></footer>
+
+<button class="barre" id="barre"><span id="nb"></span><span id="barreTotal"></span></button>
+
+<dialog id="volet" aria-label="Votre panier">
+ <form class="volet" id="form">
+  <div class="entete"><h2>Votre panier</h2><button type="button" class="lien" id="fermer">Fermer</button></div>
+  <div id="detail"></div>
+  <button type="button" class="lien" id="vider">Vider le panier</button>
+  <div class="modes">
+   <label><input type="radio" name="mode" value="livraison" checked> Livraison</label>
+   <label><input type="radio" name="mode" value="retrait"> Retrait</label>
+  </div>
+  <label id="blocZone">Zone de livraison<select name="zone"></select></label>
+  <label>Nom<input name="nom" required autocomplete="name"></label>
+  <label>Téléphone<input name="tel" type="tel" required autocomplete="tel"></label>
+  <label id="blocAdresse">Adresse<textarea name="adresse" rows="2" required placeholder="Avenue, numéro, repère"></textarea></label>
+  <label>Remarque (facultatif)<textarea name="remarque" rows="2"></textarea></label>
+  <div class="totaux" id="totaux" aria-live="polite"></div>
+  <p class="alerte" id="alerte" hidden>Le commerce est fermé. Votre commande sera traitée à l’ouverture.</p>
+  <button class="envoyer" id="envoyer">Commander sur WhatsApp</button>
+ </form>
+</dialog>
+
+<script>
+/* =========================================================
+   CONFIG : LA SEULE PARTIE À MODIFIER
+   Gardez les guillemets et les virgules.
+   ========================================================= */
+const CONFIG = {
+  nom: "Josh Alimentation",
+  phrase: "Vivres, poissons, légumes et produits de ménage pour les familles de Bukavu.",
+  quartier: "Magasin à Nyawera, Bukavu",
+  // Photo d'accueil : ex. "images/accueil.jpg". Vide = dessins.
+  photoAccueil: "",
+  // Numéro WhatsApp : indicatif + numéro, chiffres uniquement (sans + ni espaces)
+  whatsapp: "243848469510",
+  telephoneAffiche: "+243 848 469 510",
+  devise: "FC",
+  fuseau: "Africa/Lubumbashi",   // heure de Bukavu
+
+  // [ouverture, fermeture] au format 24 h, ou null si fermé ce jour-là.
+  // La fermeture doit être avant minuit.
+  horaires: {
+    lundi: ["07:30", "19:00"],
+    mardi: ["07:30", "19:00"],
+    mercredi: ["07:30", "19:00"],
+    jeudi: ["07:30", "19:00"],
+    vendredi: ["07:30", "19:00"],
+    samedi: ["08:00", "18:00"],
+    dimanche: null
+  },
+
+  zones: [
+    { nom: "Nyawera", frais: 2000 },
+    { nom: "Ndendere", frais: 3000 },
+    { nom: "Essence", frais: 3500 },
+    { nom: "Kadutu", frais: 4000 },
+    { nom: "Panzi", frais: 6000 },
+    { nom: "Bagira", frais: 7000 }
+  ],
+
+  categories: ["Vivres", "Poissons", "Légumes", "Boissons", "Ménage"],
+
+  // photo : chemin de votre image, ex. "images/riz.jpg" (vide = dessin).
+  // dessin : sac, poisson, feuille, plantain, tomate, bol, bouteille, savon
+  // vedette : true pour l'afficher dans « Nos incontournables »
+  produits: [
+    { id: "sambaza", categorie: "Poissons", nom: "Sambaza séchés 500 g", description: "Petits poissons du lac Kivu.", prix: 12000, dessin: "poisson", vedette: true, photo: "" },
+    { id: "tilapia", categorie: "Poissons", nom: "Tilapia fumé", description: "Une pièce.", prix: 9000, dessin: "poisson", photo: "" },
+    { id: "haricots", categorie: "Vivres", nom: "Haricots 1 kg", description: "Triés, prêts à cuire.", prix: 4500, dessin: "bol", vedette: true, photo: "" },
+    { id: "manioc", categorie: "Vivres", nom: "Farine de manioc 5 kg", description: "Pour le fufu.", prix: 12000, dessin: "sac", vedette: true, photo: "" },
+    { id: "farine", categorie: "Vivres", nom: "Farine de maïs 5 kg", description: "Mouture fine.", prix: 14000, dessin: "sac", photo: "" },
+    { id: "riz", categorie: "Vivres", nom: "Riz 5 kg", description: "Riz blanc.", prix: 18000, dessin: "sac", photo: "" },
+    { id: "sombe", categorie: "Légumes", nom: "Sombe 1 kg", description: "Feuilles de manioc pilées.", prix: 4000, dessin: "feuille", vedette: true, photo: "" },
+    { id: "lenga", categorie: "Légumes", nom: "Lenga-lenga", description: "Une botte fraîche.", prix: 1500, dessin: "feuille", photo: "" },
+    { id: "plantain", categorie: "Légumes", nom: "Bananes plantain", description: "Lot de 5.", prix: 5000, dessin: "plantain", vedette: true, photo: "" },
+    { id: "tomate", categorie: "Légumes", nom: "Tomates 1 kg", description: "Fraîches du marché.", prix: 3500, dessin: "tomate", photo: "" },
+    { id: "palme", categorie: "Vivres", nom: "Huile de palme 1 L", description: "Huile rouge.", prix: 5500, dessin: "bouteille", vedette: true, photo: "" },
+    { id: "cafe", categorie: "Boissons", nom: "Café du Kivu 500 g", description: "Moulu.", prix: 15000, dessin: "sac", photo: "" },
+    { id: "eau", categorie: "Boissons", nom: "Eau 1,5 L", description: "Eau de table.", prix: 1500, dessin: "bouteille", photo: "" },
+    { id: "savon", categorie: "Ménage", nom: "Savon en barre", description: "Lessive et vaisselle.", prix: 3500, dessin: "savon", photo: "" }
+  ]
+};
+/* ================= FIN DE LA CONFIG ====================== */
+
+const $ = id => document.getElementById(id);
+const form = $("form"), champs = form.elements, CLE = "panier-v1";
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const argent = n => n.toLocaleString("fr-FR") + " " + CONFIG.devise;
+const simple = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let panier = {}, categorie = "Tout";
+
+function ouvert() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: CONFIG.fuseau, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const jour = JOURS[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday)];
+  const h = CONFIG.horaires[jour], maintenant = p.hour + ":" + p.minute;
+  return !!h && maintenant >= h[0] && maintenant < h[1];
+}
+function majStatut() {
+  const o = ouvert();
+  $("badge").textContent = o ? "Ouvert" : "Fermé";
+  $("badge").classList.toggle("ferme", !o);
+  $("alerte").hidden = o;
+}
+const lignes = () => CONFIG.produits.filter(p => panier[p.id]).map(p => ({ ...p, q: panier[p.id] }));
+function calcul() {
+  const sous = lignes().reduce((s, l) => s + l.q * l.prix, 0);
+  const livraison = champs.mode.value === "livraison";
+  const zone = CONFIG.zones[champs.zone.value];
+  const frais = livraison && sous && zone ? zone.frais : 0;
+  return { sous, frais, total: sous + frais, livraison, zone };
+}
+const boutons = p => panier[p.id] ? `<div class="qte">
+  <button type="button" data-id="${p.id}" data-d="-1" aria-label="Retirer : ${p.nom}">−</button>
+  <output>${panier[p.id]}</output>
+  <button type="button" data-id="${p.id}" data-d="1" aria-label="Ajouter : ${p.nom}">+</button></div>`
+  : `<button type="button" class="ajout" data-id="${p.id}" data-d="1" aria-label="Ajouter au panier : ${p.nom}">Ajouter</button>`;
+
+const trait = 'stroke="#4a2c17" stroke-width="2.5" stroke-linejoin="round"';
+const D = {
+  sac: `<path d="M30 30Q18 88 34 90H66Q82 88 70 30L76 15Q50 26 24 15Z" fill="#e7c38a" ${trait}/><path d="M30 31H70" ${trait}/><circle cx="50" cy="62" r="13" fill="#fff4de"/>`,
+  poisson: `<path d="M12 48Q40 18 70 46L90 30V68L70 52Q40 80 12 48Z" fill="#9db8bd" ${trait}/><circle cx="27" cy="45" r="4" fill="#4a2c17"/><path d="M42 36Q51 49 42 62" fill="none" ${trait}/>`,
+  feuille: `<g fill="#3f8a47" ${trait}><path d="M50 82Q8 62 18 22Q48 34 50 82Z"/><path d="M50 82Q92 62 82 22Q52 34 50 82Z"/><path d="M50 82Q27 44 50 9Q73 44 50 82Z" fill="#59a64f"/></g><path d="M50 30V93" ${trait}/>`,
+  plantain: `<g fill="#b9c23f" ${trait}><path d="M22 22Q20 72 82 74Q88 68 80 62Q40 56 34 20Z"/><path d="M34 20Q50 52 88 48Q92 40 84 38Q58 36 46 16Z" fill="#e6bd35"/></g>`,
+  tomate: `<g fill="#d9432f" ${trait}><circle cx="35" cy="60" r="24"/><circle cx="66" cy="55" r="24" fill="#e8553a"/></g><path d="M54 33L66 37L78 30M66 37V24" stroke="#2f7a3a" stroke-width="5" fill="none"/>`,
+  bol: `<path d="M16 50Q50 12 84 50Z" fill="#8d3b30" ${trait}/><path d="M10 50H90Q84 86 50 86T10 50Z" fill="#c98b4a" ${trait}/><path d="M22 64H78" stroke="#fff4de" stroke-width="5" stroke-dasharray="7 6"/>`,
+  bouteille: `<path d="M42 10H58V27Q70 35 70 48V86Q70 91 64 91H36Q30 91 30 86V48Q30 35 42 27Z" fill="#e8892b" ${trait}/><path d="M31 52H69V72H31Z" fill="#fff4de"/>`,
+  savon: `<rect x="14" y="40" width="72" height="36" rx="12" fill="#8ec5b5" ${trait}/><path d="M28 58H70" ${trait}/><g fill="#fff" ${trait}><circle cx="32" cy="26" r="7"/><circle cx="52" cy="18" r="10"/></g>`
+};
+const dessin = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${D[k] || D.sac}</svg>`;
+const carte = p => `<article class="produit">
+  <div class="carre">${p.photo ? `<img src="${p.photo}" alt="${p.nom}" loading="lazy" onerror="this.outerHTML=dessin('${p.dessin}')">` : dessin(p.dessin)}</div>
+  <div class="infos"><h3>${p.nom}</h3><p>${p.description}</p>
+  <div class="ligne"><strong>${argent(p.prix)}</strong>${boutons(p)}</div></div></article>`;
+
+function catalogue() {
+  const mot = simple($("recherche").value.trim());
+  const liste = CONFIG.produits.filter(p => mot
+    ? simple(p.nom + " " + p.description + " " + p.categorie).includes(mot)
+    : categorie === "Tout" || p.categorie === categorie);
+  $("catalogue").innerHTML = liste.map(carte).join("");
+  $("vedettes").innerHTML = CONFIG.produits.filter(p => p.vedette).slice(0, 4).map(carte).join("");
+  $("rien").hidden = liste.length > 0;
+  document.body.classList.toggle("cherche", !!mot);
+}
+function resume() {
+  const l = lignes(), c = calcul(), n = l.reduce((s, x) => s + x.q, 0);
+  $("nb").textContent = n ? `Voir le panier (${n})` : "Panier vide";
+  $("haut").textContent = `Panier (${n})`;
+  $("barreTotal").textContent = argent(c.total);
+  $("detail").innerHTML = l.length ? l.map(p =>
+    `<div class="article"><div><strong>${p.nom}</strong><br>${argent(p.q * p.prix)}</div>${boutons(p)}</div>`
+  ).join("") : "<p>Votre panier est vide. Ajoutez un produit avec le bouton +.</p>";
+  $("blocZone").hidden = $("blocAdresse").hidden = !c.livraison;
+  champs.adresse.required = c.livraison;
+  $("totaux").innerHTML = `<div><span>Sous-total</span><span>${argent(c.sous)}</span></div>
+    <div><span>Livraison</span><span>${argent(c.frais)}</span></div>
+    <div class="total"><span>Total</span><span>${argent(c.total)}</span></div>`;
+  $("envoyer").disabled = !n;
+  $("vider").hidden = !n;
+}
+function sauver() {
+  try {
+    localStorage.setItem(CLE, JSON.stringify({ panier,
+      champs: Object.fromEntries(["mode","zone","nom","tel","adresse","remarque"].map(k => [k, champs[k].value])) }));
+  } catch (e) {}
+}
+function charger() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLE));
+    if (!s) return;
+    CONFIG.produits.forEach(p => {
+      const q = s.panier[p.id];
+      if (Number.isInteger(q) && q > 0) panier[p.id] = q;
+    });
+    for (const k in s.champs) if (champs[k]) champs[k].value = s.champs[k];
+    if (!CONFIG.zones[champs.zone.value]) champs.zone.value = 0;
+  } catch (e) {}
+}
+
+// Mise en place
+document.title = CONFIG.nom;
+$("nom").textContent = CONFIG.nom;
+$("phrase").textContent = CONFIG.phrase;
+$("quartier").textContent = CONFIG.quartier;
+champs.zone.innerHTML = CONFIG.zones.map((z, i) => `<option value="${i}">${z.nom} (${argent(z.frais)})</option>`).join("");
+const icones = ["bol","sac","poisson","feuille","bouteille","savon"];
+$("onglets").innerHTML = ["Tout", ...CONFIG.categories].map((c, i) =>
+  `<button type="button" data-c="${c}" aria-pressed="${!i}"><span>${dessin(icones[i])}</span>${c}</button>`).join("");
+$("scene").innerHTML = CONFIG.photoAccueil ? `<img src="${CONFIG.photoAccueil}" alt="">`
+  : ["feuille","poisson","plantain","sac","bol","bouteille"].map(dessin).join("");
+$("promo1").innerHTML = dessin("poisson"); $("promo2").innerHTML = dessin("feuille");
+$("pied").innerHTML = `<p><strong>${CONFIG.nom}</strong>, ${CONFIG.quartier}</p>
+  <p><a href="tel:+${CONFIG.whatsapp}">${CONFIG.telephoneAffiche}</a></p>` +
+  [...JOURS.slice(1), JOURS[0]].map(j => {
+    const h = CONFIG.horaires[j];
+    return `<p>${j[0].toUpperCase() + j.slice(1)} : ${h ? h[0] + " à " + h[1] : "fermé"}</p>`;
+  }).join("");
+charger(); catalogue(); resume(); majStatut();
+setInterval(majStatut, 30000);
+
+// Actions
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-d]");
+  if (!b) return;
+  const { id, d } = b.dataset, dansVolet = $("volet").contains(b), grille = b.closest(".grille");
+  panier[id] = Math.max(0, (panier[id] || 0) + Number(d));
+  if (!panier[id]) delete panier[id];
+  catalogue(); resume(); sauver();
+  // garde le clavier sur le même bouton après la mise à jour
+  const zone = dansVolet ? $("detail") : grille;
+  zone.querySelector(`[data-id="${id}"][data-d="${d}"]:not(:disabled)`)?.focus();
+});
+function choisir(c) {
+  categorie = c; $("recherche").value = "";
+  [...$("onglets").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.c === c));
+  catalogue();
+  $("catalogue").scrollIntoView();
+}
+$("onglets").onclick = e => { const b = e.target.closest("button"); if (b) choisir(b.dataset.c); };
+document.querySelectorAll("[data-voir]").forEach(b => b.onclick = () => choisir(b.dataset.voir));
+$("recherche").oninput = () => { catalogue(); scrollTo({ top: 0, behavior: "instant" }); };
+form.oninput = () => { resume(); sauver(); };
+$("barre").onclick = $("haut").onclick = () => { majStatut(); $("volet").showModal(); };
+$("fermer").onclick = () => $("volet").close();
+$("vider").onclick = () => { panier = {}; catalogue(); resume(); sauver(); };
+
+form.onsubmit = e => {
+  e.preventDefault();
+  if (!lignes().length) return;
+  const c = calcul(), d = new Date();
+  const numero = `CMD-${d.getDate()}${d.getMonth() + 1}-${String(d.getTime()).slice(-5)}`;
+  const message = [
+    `Bonjour ${CONFIG.nom}, voici ma commande ${numero}.`, "",
+    ...lignes().map(l => `${l.q} x ${l.nom} : ${argent(l.q * l.prix)}`), "",
+    `Sous-total : ${argent(c.sous)}`,
+    `Livraison : ${c.livraison ? argent(c.frais) + " (" + c.zone.nom + ")" : "retrait au magasin"}`,
+    `TOTAL : ${argent(c.total)}`, "",
+    `Nom : ${champs.nom.value.trim()}`,
+    `Téléphone : ${champs.tel.value.trim()}`,
+    c.livraison ? `Adresse : ${champs.adresse.value.trim()}` : "",
+    champs.remarque.value.trim() ? `Remarque : ${champs.remarque.value.trim()}` : "",
+    ouvert() ? "" : "Commande passée hors des horaires, à traiter à l’ouverture."
+  ].join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  location.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(message)}`;
+};
+</script>
+</body>
+</html>
